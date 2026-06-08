@@ -6,7 +6,7 @@ const PAISES_MUNDIAL_2026 = [
   { name: "México", group_label: "Grupo A", tier: "malo" },
   { name: "Sudáfrica", group_label: "Grupo A", tier: "otro" },
   { name: "Corea del Sur", group_label: "Grupo A", tier: "malo" },
-  { name: "Chequia", group_label: "Grupo A", tier: "otro" },
+  { name: "República Checa", group_label: "Grupo A", tier: "otro" },
   
   // Grupo B
   { name: "Canadá", group_label: "Grupo B", tier: "malo" },
@@ -39,7 +39,7 @@ const PAISES_MUNDIAL_2026 = [
   { name: "Túnez", group_label: "Grupo F", tier: "otro" },
   
   // Grupo G
-  { name: "España", group_label: "Grupo H", tier: "bueno" }, // Note: Seeding to Grupo G
+  { name: "España", group_label: "Grupo G", tier: "bueno" },
   { name: "Cabo Verde", group_label: "Grupo G", tier: "otro" },
   { name: "Arabia Saudita", group_label: "Grupo G", tier: "otro" },
   { name: "Uruguay", group_label: "Grupo G", tier: "bueno" },
@@ -75,145 +75,439 @@ const PAISES_MUNDIAL_2026 = [
   { name: "Panamá", group_label: "Grupo L", tier: "otro" }
 ];
 
-const CALENDARIO_FASE_DE_GRUPOS = [
+const ARRAY_PARTIDOS_OFICIALES = [
   {
-    grupo: "A",
-    partidos: [
-      { local: "México", visitante: "Sudáfrica" },
-      { local: "Corea del Sur", visitante: "Chequia" },
-      { local: "Chequia", visitante: "Sudáfrica" },
-      { local: "México", visitante: "Corea del Sur" },
-      { local: "Chequia", visitante: "México" },
-      { local: "Sudáfrica", visitante: "Corea del Sur" }
-    ]
+    "fecha": "2026-06-11",
+    "hora": "12:00 PM",
+    "local": "México",
+    "visitante": "Sudáfrica",
+    "grupo": "A",
+    "sede": "Estadio Azteca (Ciudad de México)"
   },
   {
-    grupo: "B",
-    partidos: [
-      { local: "Canadá", visitante: "Bosnia y Herzegovina" },
-      { local: "Catar", visitante: "Suiza" },
-      { local: "Suiza", visitante: "Bosnia y Herzegovina" },
-      { local: "Canadá", visitante: "Catar" },
-      { local: "Suiza", visitante: "Canadá" },
-      { local: "Bosnia y Herzegovina", visitante: "Catar" }
-    ]
+    "fecha": "2026-06-11",
+    "hora": "07:00 PM",
+    "local": "Corea del Sur",
+    "visitante": "República Checa",
+    "grupo": "A",
+    "sede": "Estadio Guadalajara"
   },
   {
-    grupo: "C",
-    partidos: [
-      { local: "Brasil", visitante: "Marruecos" },
-      { local: "Haití", visitante: "Escocia" },
-      { local: "Escocia", visitante: "Marruecos" },
-      { local: "Brasil", visitante: "Haití" },
-      { local: "Brasil", visitante: "Escocia" },
-      { local: "Marruecos", visitante: "Haití" }
-    ]
+    "fecha": "2026-06-12",
+    "hora": "12:00 PM",
+    "local": "Canadá",
+    "visitante": "Bosnia y Herzegovina",
+    "grupo": "B",
+    "sede": "Estadio de Toronto"
   },
   {
-    grupo: "D",
-    partidos: [
-      { local: "Estados Unidos", visitante: "Paraguay" },
-      { local: "Australia", visitante: "Turquía" },
-      { local: "Estados Unidos", visitante: "Australia" },
-      { local: "Turquía", visitante: "Paraguay" },
-      { local: "Estados Unidos", visitante: "Turquía" },
-      { local: "Paraguay", visitante: "Australia" }
-    ]
+    "fecha": "2026-06-12",
+    "hora": "06:00 PM",
+    "local": "Estados Unidos",
+    "visitante": "Paraguay",
+    "grupo": "D",
+    "sede": "Estadio de Los Ángeles"
   },
   {
-    grupo: "E",
-    partidos: [
-      { local: "Alemania", visitante: "Curazao" },
-      { local: "Costa de Marfil", visitante: "Ecuador" },
-      { local: "Alemania", visitante: "Costa de Marfil" },
-      { local: "Ecuador", visitante: "Curazao" },
-      { local: "Alemania", visitante: "Ecuador" },
-      { local: "Curazao", visitante: "Costa de Marfil" }
-    ]
+    "fecha": "2026-06-13",
+    "hora": "12:00 PM",
+    "local": "Catar",
+    "visitante": "Suiza",
+    "grupo": "B",
+    "sede": "Estadio del Área de la Bahía de San Francisco"
   },
   {
-    grupo: "F",
-    partidos: [
-      { local: "Países Bajos", visitante: "Japón" },
-      { local: "Suecia", visitante: "Túnez" },
-      { local: "Países Bajos", visitante: "Suecia" },
-      { local: "Japón", visitante: "Túnez" },
-      { local: "Países Bajos", visitante: "Túnez" },
-      { local: "Japón", visitante: "Suecia" }
-    ]
+    "fecha": "2026-06-13",
+    "hora": "03:00 PM",
+    "local": "Brasil",
+    "visitante": "Marruecos",
+    "grupo": "C",
+    "sede": "Estadio de Nueva York/Nueva Jersey"
   },
   {
-    grupo: "G",
-    partidos: [
-      { local: "España", visitante: "Cabo Verde" },
-      { local: "Arabia Saudita", visitante: "Uruguay" },
-      { local: "España", visitante: "Arabia Saudita" },
-      { local: "Uruguay", visitante: "Cabo Verde" },
-      { local: "España", visitante: "Uruguay" },
-      { local: "Cabo Verde", visitante: "Arabia Saudita" }
-    ]
+    "fecha": "2026-06-13",
+    "hora": "06:00 PM",
+    "local": "Haití",
+    "visitante": "Escocia",
+    "grupo": "C",
+    "sede": "Estadio de Boston"
   },
   {
-    grupo: "H",
-    partidos: [
-      { local: "Bélgica", visitante: "Egipto" },
-      { local: "Irán", visitante: "Nueva Zelanda" },
-      { local: "Bélgica", visitante: "Irán" },
-      { local: "Nueva Zelanda", visitante: "Egipto" },
-      { local: "Bélgica", visitante: "Nueva Zelanda" },
-      { local: "Egipto", visitante: "Irán" }
-    ]
+    "fecha": "2026-06-13",
+    "hora": "09:00 PM",
+    "local": "Australia",
+    "visitante": "Turquía",
+    "grupo": "D",
+    "sede": "BC Place (Vancouver)"
   },
   {
-    grupo: "I",
-    partidos: [
-      { local: "Francia", visitante: "Senegal" },
-      { local: "Irak", visitante: "Noruega" },
-      { local: "Noruega", visitante: "Francia" },
-      { local: "Senegal", visitante: "Irak" },
-      { local: "Francia", visitante: "Irak" },
-      { local: "Noruega", visitante: "Senegal" }
-    ]
+    "fecha": "2026-06-14",
+    "hora": "10:00 AM",
+    "local": "Alemania",
+    "visitante": "Curazao",
+    "grupo": "E",
+    "sede": "Estadio de Houston"
   },
   {
-    grupo: "J",
-    partidos: [
-      { local: "Argentina", visitante: "Argelia" },
-      { local: "Austria", visitante: "Jordania" },
-      { local: "Argentina", visitante: "Austria" },
-      { local: "Argelia", visitante: "Jordania" },
-      { local: "Argentina", visitante: "Jordania" },
-      { local: "Argelia", visitante: "Austria" }
-    ]
+    "fecha": "2026-06-14",
+    "hora": "01:00 PM",
+    "local": "Países Bajos",
+    "visitante": "Japón",
+    "grupo": "F",
+    "sede": "Estadio de Dallas"
   },
   {
-    grupo: "K",
-    partidos: [
-      { local: "Portugal", visitante: "RD Congo" },
-      { local: "Uzbekistán", visitante: "Colombia" },
-      { local: "Portugal", visitante: "Uzbekistán" },
-      { local: "Colombia", visitante: "RD Congo" },
-      { local: "Colombia", visitante: "Portugal" },
-      { local: "RD Congo", visitante: "Uzbekistán" }
-    ]
+    "fecha": "2026-06-14",
+    "hora": "04:00 PM",
+    "local": "Costa de Marfil",
+    "visitante": "Ecuador",
+    "grupo": "E",
+    "sede": "Estadio de Filadelfia"
   },
   {
-    grupo: "L",
-    partidos: [
-      { local: "Inglaterra", visitante: "Croacia" },
-      { local: "Ghana", visitante: "Panamá" },
-      { local: "Inglaterra", visitante: "Ghana" },
-      { local: "Panamá", visitante: "Croacia" },
-      { local: "Panamá", visitante: "Inglaterra" },
-      { local: "Croacia", visitante: "Ghana" }
-    ]
+    "fecha": "2026-06-14",
+    "hora": "07:00 PM",
+    "local": "Suecia",
+    "visitante": "Túnez",
+    "grupo": "F",
+    "sede": "Estadio Monterrey"
+  },
+  {
+    "fecha": "2026-06-15",
+    "hora": "09:00 AM",
+    "local": "España",
+    "visitante": "Cabo Verde",
+    "grupo": "H",
+    "sede": "Estadio de Atlanta"
+  },
+  {
+    "fecha": "2026-06-15",
+    "hora": "12:00 PM",
+    "local": "Bélgica",
+    "visitante": "Egipto",
+    "grupo": "G",
+    "sede": "Estadio de Seattle"
+  },
+  {
+    "fecha": "2026-06-15",
+    "hora": "03:00 PM",
+    "local": "Arabia Saudita",
+    "visitante": "Uruguay",
+    "grupo": "H",
+    "sede": "Estadio de Miami"
+  },
+  {
+    "fecha": "2026-06-15",
+    "hora": "06:00 PM",
+    "local": "Irán",
+    "visitante": "Nueva Zelanda",
+    "grupo": "G",
+    "sede": "Estadio de Los Ángeles"
+  },
+  {
+    "fecha": "2026-06-16",
+    "hora": "12:00 PM",
+    "local": "Francia",
+    "visitante": "Senegal",
+    "grupo": "I",
+    "sede": "Estadio de Nueva York/Nueva Jersey"
+  },
+  {
+    "fecha": "2026-06-16",
+    "hora": "03:00 PM",
+    "local": "Irak",
+    "visitante": "Noruega",
+    "grupo": "I",
+    "sede": "Estadio de Boston"
+  },
+  {
+    "fecha": "2026-06-16",
+    "hora": "06:00 PM",
+    "local": "Argentina",
+    "visitante": "Argelia",
+    "grupo": "J",
+    "sede": "Estadio de Kansas City"
+  },
+  {
+    "fecha": "2026-06-16",
+    "hora": "09:00 PM",
+    "local": "Austria",
+    "visitante": "Jordania",
+    "grupo": "J",
+    "sede": "Estadio del Área de la Bahía de San Francisco"
+  },
+  {
+    "fecha": "2026-06-17",
+    "hora": "10:00 AM",
+    "local": "Portugal",
+    "visitante": "RD Congo",
+    "grupo": "K",
+    "sede": "Estadio de Houston"
+  },
+  {
+    "fecha": "2026-06-17",
+    "hora": "01:00 PM",
+    "local": "Inglaterra",
+    "visitante": "Croacia",
+    "grupo": "L",
+    "sede": "Estadio de Dallas"
+  },
+  {
+    "fecha": "2026-06-17",
+    "hora": "04:00 PM",
+    "local": "Ghana",
+    "visitante": "Panamá",
+    "grupo": "L",
+    "sede": "Estadio de Toronto"
+  },
+  {
+    "fecha": "2026-06-17",
+    "hora": "07:00 PM",
+    "local": "Uzbekistán",
+    "visitante": "Colombia",
+    "grupo": "K",
+    "sede": "Estadio Azteca (Ciudad de México)"
+  },
+  {
+    "fecha": "2026-06-18",
+    "hora": "09:00 AM",
+    "local": "República Checa",
+    "visitante": "Sudáfrica",
+    "grupo": "A",
+    "sede": "Estadio de Atlanta"
+  },
+  {
+    "fecha": "2026-06-18",
+    "hora": "12:00 PM",
+    "local": "Suiza",
+    "visitante": "Bosnia y Herzegovina",
+    "grupo": "B",
+    "sede": "Estadio de Los Ángeles"
+  },
+  {
+    "fecha": "2026-06-18",
+    "hora": "03:00 PM",
+    "local": "Canadá",
+    "visitante": "Catar",
+    "grupo": "B",
+    "sede": "BC Place (Vancouver)"
+  },
+  {
+    "fecha": "2026-06-18",
+    "hora": "06:00 PM",
+    "local": "México",
+    "visitante": "Corea del Sur",
+    "grupo": "A",
+    "sede": "Estadio Guadalajara"
+  },
+  {
+    "fecha": "2026-06-19",
+    "hora": "12:00 PM",
+    "local": "Estados Unidos",
+    "visitante": "Australia",
+    "grupo": "D",
+    "sede": "Estadio de Seattle"
+  },
+  {
+    "fecha": "2026-06-19",
+    "hora": "03:00 PM",
+    "local": "Escocia",
+    "visitante": "Marruecos",
+    "grupo": "C",
+    "sede": "Estadio de Boston"
+  },
+  {
+    "fecha": "2026-06-19",
+    "hora": "05:30 PM",
+    "local": "Brasil",
+    "visitante": "Haití",
+    "grupo": "C",
+    "sede": "Estadio de Filadelfia"
+  },
+  {
+    "fecha": "2026-06-19",
+    "hora": "08:00 PM",
+    "local": "Turquía",
+    "visitante": "Paraguay",
+    "grupo": "D",
+    "sede": "Estadio del Área de la Bahía de San Francisco"
+  },
+  {
+    "fecha": "2026-06-20",
+    "hora": "10:00 AM",
+    "local": "Países Bajos",
+    "visitante": "Suecia",
+    "grupo": "F",
+    "sede": "Estadio de Houston"
+  },
+  {
+    "fecha": "2026-06-20",
+    "hora": "01:00 PM",
+    "local": "Alemania",
+    "visitante": "Costa de Marfil",
+    "grupo": "E",
+    "sede": "Estadio de Toronto"
+  },
+  {
+    "fecha": "2026-06-20",
+    "hora": "05:00 PM",
+    "local": "Ecuador",
+    "visitante": "Curazao",
+    "grupo": "E",
+    "sede": "Estadio de Kansas City"
+  },
+  {
+    "fecha": "2026-06-20",
+    "hora": "07:00 PM",
+    "local": "Túnez",
+    "visitante": "Japón",
+    "grupo": "F",
+    "sede": "Estadio Monterrey"
+  },
+  {
+    "fecha": "2026-06-21",
+    "hora": "09:00 AM",
+    "local": "España",
+    "visitante": "Arabia Saudita",
+    "grupo": "H",
+    "sede": "Estadio de Atlanta"
+  },
+  {
+    "fecha": "2026-06-21",
+    "hora": "12:00 PM",
+    "local": "Bélgica",
+    "visitante": "Irán",
+    "grupo": "G",
+    "sede": "Estadio de Los Ángeles"
+  },
+  {
+    "fecha": "2026-06-21",
+    "hora": "03:00 PM",
+    "local": "Uruguay",
+    "visitante": "Cabo Verde",
+    "grupo": "H",
+    "sede": "Estadio de Miami"
+  },
+  {
+    "fecha": "2026-06-21",
+    "hora": "06:00 PM",
+    "local": "Nueva Zelanda",
+    "visitante": "Egipto",
+    "grupo": "G",
+    "sede": "BC Place (Vancouver)"
+  },
+  {
+    "fecha": "2026-06-22",
+    "hora": "10:00 AM",
+    "local": "Argentina",
+    "visitante": "Austria",
+    "grupo": "J",
+    "sede": "Estadio de Dallas"
+  },
+  {
+    "fecha": "2026-06-22",
+    "hora": "02:00 PM",
+    "local": "Francia",
+    "visitante": "Irak",
+    "grupo": "I",
+    "sede": "Estadio de Filadelfia"
+  },
+  {
+    "fecha": "2026-06-22",
+    "hora": "05:00 PM",
+    "local": "Noruega",
+    "visitante": "Senegal",
+    "grupo": "I",
+    "sede": "Estadio de Nueva York/Nueva Jersey"
+  },
+  {
+    "fecha": "2026-06-22",
+    "hora": "08:00 PM",
+    "local": "Jordania",
+    "visitante": "Argelia",
+    "grupo": "J",
+    "sede": "Estadio del Área de la Bahía de San Francisco"
+  },
+  {
+    "fecha": "2026-06-23",
+    "hora": "10:00 AM",
+    "local": "Portugal",
+    "visitante": "Uzbekistán",
+    "grupo": "K",
+    "sede": "Estadio de Houston"
+  },
+  {
+    "fecha": "2026-06-23",
+    "hora": "01:00 PM",
+    "local": "Inglaterra",
+    "visitante": "Ghana",
+    "grupo": "L",
+    "sede": "Estadio de Boston"
+  },
+  {
+    "fecha": "2026-06-23",
+    "hora": "04:00 PM",
+    "local": "Panamá",
+    "visitante": "Croacia",
+    "grupo": "L",
+    "sede": "Estadio de Toronto"
+  },
+  {
+    "fecha": "2026-06-23",
+    "hora": "07:00 PM",
+    "local": "Colombia",
+    "visitante": "RD Congo",
+    "grupo": "K",
+    "sede": "Estadio Guadalajara"
   }
+];
+
+const BRACKET_MIGRATIONS = [
+  // Dieciseisavos (Round of 32) -> Octavos (Round of 16)
+  { fase: "r32", bracket_key: "R32_1", target_bracket_key: "R16_1" },
+  { fase: "r32", bracket_key: "R32_2", target_bracket_key: "R16_1" },
+  { fase: "r32", bracket_key: "R32_3", target_bracket_key: "R16_2" },
+  { fase: "r32", bracket_key: "R32_4", target_bracket_key: "R16_2" },
+  { fase: "r32", bracket_key: "R32_5", target_bracket_key: "R16_3" },
+  { fase: "r32", bracket_key: "R32_6", target_bracket_key: "R16_3" },
+  { fase: "r32", bracket_key: "R32_7", target_bracket_key: "R16_4" },
+  { fase: "r32", bracket_key: "R32_8", target_bracket_key: "R16_4" },
+  { fase: "r32", bracket_key: "R32_9", target_bracket_key: "R16_5" },
+  { fase: "r32", bracket_key: "R32_10", target_bracket_key: "R16_5" },
+  { fase: "r32", bracket_key: "R32_11", target_bracket_key: "R16_6" },
+  { fase: "r32", bracket_key: "R32_12", target_bracket_key: "R16_6" },
+  { fase: "r32", bracket_key: "R32_13", target_bracket_key: "R16_7" },
+  { fase: "r32", bracket_key: "R32_14", target_bracket_key: "R16_7" },
+  { fase: "r32", bracket_key: "R32_15", target_bracket_key: "R16_8" },
+  { fase: "r32", bracket_key: "R32_16", target_bracket_key: "R16_8" },
+
+  // Octavos -> Cuartos
+  { fase: "r16", bracket_key: "R16_1", target_bracket_key: "Q_1" },
+  { fase: "r16", bracket_key: "R16_2", target_bracket_key: "Q_1" },
+  { fase: "r16", bracket_key: "R16_3", target_bracket_key: "Q_2" },
+  { fase: "r16", bracket_key: "R16_4", target_bracket_key: "Q_2" },
+  { fase: "r16", bracket_key: "R16_5", target_bracket_key: "Q_3" },
+  { fase: "r16", bracket_key: "R16_6", target_bracket_key: "Q_3" },
+  { fase: "r16", bracket_key: "R16_7", target_bracket_key: "Q_4" },
+  { fase: "r16", bracket_key: "R16_8", target_bracket_key: "Q_4" },
+
+  // Cuartos -> Semis
+  { fase: "cuartos", bracket_key: "Q_1", target_bracket_key: "S_1" },
+  { fase: "cuartos", bracket_key: "Q_2", target_bracket_key: "S_1" },
+  { fase: "cuartos", bracket_key: "Q_3", target_bracket_key: "S_2" },
+  { fase: "cuartos", bracket_key: "Q_4", target_bracket_key: "S_2" },
+
+  // Semis -> Final
+  { fase: "semis", bracket_key: "S_1", target_bracket_key: "F_1" },
+  { fase: "semis", bracket_key: "S_2", target_bracket_key: "F_1" },
+
+  // Final
+  { fase: "final", bracket_key: "F_1", target_bracket_key: null }
 ];
 
 export async function POST() {
   try {
-    console.log("Soli-sembrando países...");
-    // 1. Asegurar países
+    console.log("Insertando / actualizando países en Supabase...");
     const { error: cError } = await supabase
       .from("countries")
       .upsert(PAISES_MUNDIAL_2026, { onConflict: "name" });
@@ -232,38 +526,53 @@ export async function POST() {
       countryMap.set(c.name, c.id);
     });
 
-    // 2. Limpiar partidos antiguos de fase de grupos
-    await supabase.from("partidos").delete().eq("fase", "grupos");
+    // 1. Limpiar partidos antiguos de fase de grupos y playoffs
+    await supabase.from("partidos").delete().neq("id", "00000000-0000-0000-0000-000000000000");
 
-    // 3. Generar y sembrar los 72 partidos de fase de grupos
-    const partidosInsert = [];
-    for (const grupoInfo of CALENDARIO_FASE_DE_GRUPOS) {
-      for (const p of grupoInfo.partidos) {
-        const localId = countryMap.get(p.local);
-        const visitanteId = countryMap.get(p.visitante);
+    // 2. Generar y sembrar los 48 partidos de fase de grupos con fecha, hora y sede
+    const partidosInsert = ARRAY_PARTIDOS_OFICIALES.map((p) => {
+      const localId = countryMap.get(p.local);
+      const visitanteId = countryMap.get(p.visitante);
 
-        if (!localId || !visitanteId) {
-          console.warn(`No se encontró UUID para ${p.local} o ${p.visitante}`);
-          continue;
-        }
-
-        partidosInsert.push({
-          grupo: grupoInfo.grupo,
-          local_country_id: localId,
-          visitante_country_id: visitanteId,
-          fase: "grupos",
-        });
+      if (!localId || !visitanteId) {
+        throw new Error(`No se encontró UUID para ${p.local} o ${p.visitante}. Asegúrate de que estén registrados.`);
       }
-    }
+
+      return {
+        grupo: p.grupo,
+        local_country_id: localId,
+        visitante_country_id: visitanteId,
+        local_score: null,
+        visitante_score: null,
+        fase: "grupos",
+        fecha: p.fecha,
+        hora: p.hora,
+        sede: p.sede
+      };
+    });
 
     const { error: pError } = await supabase.from("partidos").insert(partidosInsert);
     if (pError) throw pError;
 
+    // 3. Inicializar toda la fase de eliminatoria (Round of 32 hasta la Final) vacía
+    const bracketInsert = BRACKET_MIGRATIONS.map((b) => ({
+      fase: b.fase,
+      bracket_key: b.bracket_key,
+      target_bracket_key: b.target_bracket_key,
+      local_country_id: null,
+      visitante_country_id: null,
+      local_score: null,
+      visitante_score: null
+    }));
+
+    const { error: bError } = await supabase.from("partidos").insert(bracketInsert);
+    if (bError) throw bError;
+
     return NextResponse.json({ 
-      message: "¡Se cargaron los 48 países y se generaron los 72 partidos de Fase de Grupos con éxito!" 
+      message: "¡Se cargaron los 48 países, se sembraron los 48 partidos oficiales de Fase de Grupos y se configuró el árbol de eliminatorias con éxito!" 
     });
   } catch (error: any) {
-    const message = error?.message || error?.details || "Error durante la siembra de partidos";
+    const message = error?.message || error?.details || "Error durante la siembra de la quiniela";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

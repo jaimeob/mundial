@@ -3,9 +3,7 @@ create extension if not exists "pgcrypto";
 
 -- Eliminar tablas antiguas si existen (para recrear esquema limpio)
 drop table if exists public.partidos cascade;
-drop table if exists public.country_assignments cascade;
 drop table if exists public.participantes cascade;
-drop table if exists public.app_users cascade;
 drop table if exists public.countries cascade;
 
 -- Tabla de países del Mundial 2026
@@ -40,7 +38,10 @@ create table public.partidos (
   fase text not null check (fase in ('grupos', 'r32', 'r16', 'cuartos', 'semis', 'final')),
   bracket_key text, -- Clave del partido en eliminatorias (ej: 'R32_1', 'R16_1')
   target_bracket_key text, -- Siguiente llave a la que avanza el ganador (ej: 'R16_1')
-  winner_country_id uuid references public.countries(id) on delete set null, -- Ganador del partido (especial para eliminatorias)
+  winner_country_id uuid references public.countries(id) on delete set null, -- Ganador del partido
+  fecha text, -- Fecha formateada del encuentro
+  hora text,  -- Hora del encuentro
+  sede text,  -- Estadio sede del encuentro
   created_at timestamptz not null default now()
 );
 
@@ -50,6 +51,11 @@ create index if not exists participantes_segundo_pais_idx on public.participante
 create index if not exists partidos_local_country_idx on public.partidos(local_country_id);
 create index if not exists partidos_visitante_country_idx on public.partidos(visitante_country_id);
 
+-- Desactivar Row Level Security (RLS) por completo para libre edición desde Next.js
+alter table public.countries disable row level security;
+alter table public.participantes disable row level security;
+alter table public.partidos disable row level security;
+
 -- Insertar los 48 países del Mundial de Fútbol 2026 distribuidos por grupos y clasificados por tiers
 insert into public.countries (name, group_label, tier)
 values
@@ -57,7 +63,7 @@ values
   ('México', 'Grupo A', 'malo'),
   ('Sudáfrica', 'Grupo A', 'otro'),
   ('Corea del Sur', 'Grupo A', 'malo'),
-  ('Chequia', 'Grupo A', 'otro'),
+  ('República Checa', 'Grupo A', 'otro'),
   
   -- Grupo B
   ('Canadá', 'Grupo B', 'malo'),

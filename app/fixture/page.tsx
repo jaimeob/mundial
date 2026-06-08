@@ -18,7 +18,10 @@ import {
   Award,
   CheckCircle2,
   AlertCircle,
-  X
+  X,
+  Swords,
+  Search,
+  Flag
 } from "lucide-react";
 
 type Country = {
@@ -65,7 +68,7 @@ type GroupStats = {
 const BRACKET_KEYS_R32 = Array.from({ length: 16 }).map((_, i) => `R32_${i + 1}`);
 
 export default function FixturePage() {
-  const [activeTab, setActiveTab] = useState<"grupos" | "bracket">("grupos");
+  const [activeTab, setActiveTab] = useState<"grupos" | "bracket" | "duelos">("duelos");
   const [countries, setCountries] = useState<Country[]>([]);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
@@ -80,6 +83,10 @@ export default function FixturePage() {
   const [localScoreInput, setLocalScoreInput] = useState<string>("");
   const [visitanteScoreInput, setVisitanteScoreInput] = useState<string>("");
   const [bracketWinnerId, setBracketWinnerId] = useState<string>("");
+
+  // Duelos filter states
+  const [duelosSearchParticipant, setDuelosSearchParticipant] = useState<string>("all");
+  const [duelosFaseFilter, setDuelosFaseFilter] = useState<string>("all");
 
   const loadAllData = async () => {
     setIsLoading(true);
@@ -110,13 +117,13 @@ export default function FixturePage() {
 
   // Map country ID to participant metadata for easy overlay badges in tables
   const participantCountryMap = useMemo(() => {
-    const map = new Map<string, { participantName: string; type: "bueno" | "malo" }>();
+    const map = new Map<string, { participant: Participant; type: "bueno" | "malo" }>();
     participants.forEach((p) => {
       if (p.primerPais) {
-        map.set(p.primerPais.id, { participantName: p.name, type: "bueno" });
+        map.set(p.primerPais.id, { participant: p, type: "bueno" });
       }
       if (p.segundoPais) {
-        map.set(p.segundoPais.id, { participantName: p.name, type: "malo" });
+        map.set(p.segundoPais.id, { participant: p, type: "malo" });
       }
     });
     return map;
@@ -289,9 +296,9 @@ export default function FixturePage() {
                 ? "bg-amber-400/20 text-amber-300 border border-amber-400/20" 
                 : "bg-rose-500/20 text-rose-400 border border-rose-500/20"
             }`}
-            title={`De: ${drafted.participantName}`}
+            title={`De: ${drafted.participant.name}`}
           >
-            {drafted.type === "bueno" ? "🌟" : "💀"} {drafted.participantName.split(" ")[0]}
+            {drafted.type === "bueno" ? "🌟" : "💀"} {drafted.participant.name.split(" ")[0]}
           </span>
         )}
       </span>
@@ -365,6 +372,17 @@ export default function FixturePage() {
           
           {/* Tabs */}
           <div className="flex items-center gap-1.5 bg-indigo-950/80 p-1 rounded-xl border border-indigo-900/30">
+            <button
+              onClick={() => setActiveTab("duelos")}
+              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider flex items-center gap-2 transition duration-200 ${
+                activeTab === "duelos"
+                  ? "bg-indigo-600 text-white shadow-md font-black"
+                  : "text-indigo-200/60 hover:text-white"
+              }`}
+            >
+              <Swords className="h-4 w-4" />
+              <span>Duelos de Participantes</span>
+            </button>
             <button
               onClick={() => setActiveTab("grupos")}
               className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider flex items-center gap-2 transition duration-200 ${
@@ -629,6 +647,265 @@ export default function FixturePage() {
               </div>
 
             </div>
+          </div>
+        )}
+
+        {/* TAB 3: DUELOS DE PARTICIPANTES */}
+        {activeTab === "duelos" && (
+          <div className="space-y-6">
+            
+            {/* Filters panel */}
+            <div className="bg-[#060828]/95 p-5 rounded-2xl border border-indigo-900/60 shadow-md flex flex-col sm:flex-row gap-4">
+              {/* Participant Filter */}
+              <div className="flex-1">
+                <label className="text-[10px] font-black uppercase tracking-wider text-indigo-400 block mb-1.5">Filtrar por Participante</label>
+                <select
+                  value={duelosSearchParticipant}
+                  onChange={(e) => setDuelosSearchParticipant(e.target.value)}
+                  className="w-full bg-[#040622] border border-indigo-950 rounded-xl py-2.5 px-3 text-xs font-semibold text-slate-200 outline-none focus:border-indigo-800 transition"
+                >
+                  <option value="all">⚔️ Mostrar todos los participantes</option>
+                  {participants.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      👤 {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Stage Filter */}
+              <div className="w-full sm:w-64">
+                <label className="text-[10px] font-black uppercase tracking-wider text-indigo-400 block mb-1.5">Fase del Torneo</label>
+                <select
+                  value={duelosFaseFilter}
+                  onChange={(e) => setDuelosFaseFilter(e.target.value)}
+                  className="w-full bg-[#040622] border border-indigo-950 rounded-xl py-2.5 px-3 text-xs font-semibold text-slate-200 outline-none focus:border-indigo-800 transition"
+                >
+                  <option value="all">🏆 Todas las fases</option>
+                  <option value="grupos">Fase de Grupos</option>
+                  <option value="eliminatorias">Fase Eliminatoria (Brackets)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Helper Onboarding if selected participant has no drafted countries */}
+            {(() => {
+              if (duelosSearchParticipant !== "all") {
+                const targetP = participants.find((p) => p.id === duelosSearchParticipant);
+                if (targetP && !targetP.primerPais && !targetP.segundoPais) {
+                  return (
+                    <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6 text-center max-w-xl mx-auto space-y-3.5 shadow-md animate-pulse">
+                      <Sparkles className="h-10 w-10 text-amber-400 mx-auto" />
+                      <h3 className="text-lg font-black text-slate-100 uppercase tracking-tight">Sorteo Pendiente para {targetP.name}</h3>
+                      <p className="text-xs text-indigo-200/70 leading-relaxed font-semibold">
+                        Este participante aún no tiene ningún país asignado en la quiniela. Ve a la sección de **Sorteo de la Ruleta** en la barra superior para asignarle su Selección Buena (🌟) y su Selección Mala (💀). ¡Los duelos aparecerán aquí de forma automática tan pronto como gire la ruleta!
+                      </p>
+                      <Link
+                        href="/"
+                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs py-2.5 px-5 shadow-md hover:brightness-110 transition uppercase tracking-wider"
+                      >
+                        <span>Ir al Sorteo ahora</span>
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  );
+                }
+              }
+              return null;
+            })()}
+
+            {/* Duelos List */}
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center py-24 text-indigo-400">
+                <Loader2 className="h-8 w-8 animate-spin mb-2" />
+                <p className="text-xs font-semibold">Cargando encuentros de la quiniela...</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {(() => {
+                  // Filter matches based on selections
+                  const filteredMatches = matches.filter((m) => {
+                    const localDraft = m.local ? participantCountryMap.get(m.local.id) : null;
+                    const visitanteDraft = m.visitante ? participantCountryMap.get(m.visitante.id) : null;
+
+                    // If filter is active, check if participant owns either local or visitor
+                    if (duelosSearchParticipant !== "all") {
+                      const matchLocal = localDraft?.participant.id === duelosSearchParticipant;
+                      const matchVisitante = visitanteDraft?.participant.id === duelosSearchParticipant;
+                      if (!matchLocal && !matchVisitante) return false;
+                    }
+
+                    // Fase filter
+                    if (duelosFaseFilter === "grupos" && m.fase !== "grupos") return false;
+                    if (duelosFaseFilter === "eliminatorias" && m.fase === "grupos") return false;
+
+                    return true;
+                  });
+
+                  if (filteredMatches.length === 0) {
+                    return (
+                      <div className="text-center py-20 bg-[#060828]/60 border border-indigo-950 rounded-3xl text-indigo-400/50 flex flex-col items-center justify-center">
+                        <Swords className="h-10 w-10 mb-3 stroke-1" />
+                        <p className="text-sm font-semibold">No se encontraron encuentros para este filtro.</p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      {filteredMatches.map((m, index) => {
+                        const localDraft = m.local ? participantCountryMap.get(m.local.id) : null;
+                        const visitanteDraft = m.visitante ? participantCountryMap.get(m.visitante.id) : null;
+                        
+                        // Human phase label
+                        const phaseLabels = {
+                          grupos: `GRUPO ${m.grupo}`,
+                          r32: "ROUND OF 32",
+                          r16: "OCTAVOS DE FINAL",
+                          cuartos: "CUARTOS DE FINAL",
+                          semis: "SEMIFINALES",
+                          final: "GRAN FINAL"
+                        };
+
+                        // Calculate realistic date and time for group stage matches
+                        const getMatchDateTimeString = () => {
+                          if (m.fase !== "grupos") {
+                            return m.fase === "final" ? "Domingo 5 de Julio, 2026 · 3:00 PM" : "Fase de Eliminatorias · 6:00 PM";
+                          }
+                          const baseDays = {
+                            A: 11, B: 12, C: 13, D: 14, E: 15, F: 16,
+                            G: 17, H: 18, I: 19, J: 20, K: 21, L: 22
+                          };
+                          const baseDay = baseDays[m.grupo as keyof typeof baseDays] || 11;
+                          // Use the match index inside the list of 72 to distribute days
+                          const dayOffset = Math.floor(index / 12);
+                          const day = baseDay + dayOffset;
+                          const times = ["12:00 PM", "3:00 PM", "6:00 PM"];
+                          const time = times[index % 3];
+                          const daysOfWeek = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+                          const dateObj = new Date(2026, 5, day); // June is month index 5
+                          const dayName = daysOfWeek[dateObj.getDay()];
+                          return `${dayName.toUpperCase()} ${day} DE JUNIO · ${time}`;
+                        };
+
+                        return (
+                          <div key={m.id} className="bg-gradient-to-b from-[#0e114a] to-[#04061a] border-2 border-indigo-950 rounded-3xl p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden transition duration-300 hover:border-indigo-800">
+                            {/* Broadcast top bar */}
+                            <div className="flex items-center justify-between gap-2 border-b border-indigo-950 pb-3 mb-4">
+                              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#38bdf8] flex items-center gap-1.5">
+                                <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
+                                <span>{phaseLabels[m.fase]}</span>
+                              </span>
+                              <span className="text-[9px] font-black tracking-widest text-indigo-400/80">TV TRANSMISIÓN OFICIAL</span>
+                            </div>
+
+                            {/* Center Date & Time (Promo style) */}
+                            <div className="text-center mb-5">
+                              <h3 className="text-sm font-black tracking-widest text-amber-300 uppercase">
+                                {getMatchDateTimeString()}
+                              </h3>
+                            </div>
+
+                            {/* Main Head-to-Head Block */}
+                            <div className="flex items-center justify-between gap-4 py-1">
+                              
+                              {/* Left Participant (Local) */}
+                              <div className="flex flex-col items-center text-center flex-1 min-w-0">
+                                {localDraft ? (
+                                  <>
+                                    <div className="relative mb-3.5">
+                                      <img
+                                        src={localDraft.participant.imageUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=${localDraft.participant.name}`}
+                                        alt={localDraft.participant.name}
+                                        className="h-16 w-16 rounded-full object-cover border-2 border-indigo-500/30 shadow-[0_0_15px_rgba(79,70,229,0.3)] shrink-0 bg-indigo-950"
+                                      />
+                                      <span className={`absolute -bottom-1 -right-1 px-2 py-0.5 rounded text-[8px] font-black border shrink-0 ${
+                                        localDraft.type === "bueno" 
+                                          ? "bg-amber-400 text-slate-950 border-amber-300" 
+                                          : "bg-rose-500 text-white border-rose-400"
+                                      }`}>
+                                        {localDraft.type === "bueno" ? "🌟 BUENO" : "💀 MALO"}
+                                      </span>
+                                    </div>
+                                    <h4 className="font-black text-sm text-slate-100 truncate max-w-[130px] uppercase tracking-tight">{localDraft.participant.name}</h4>
+                                    <span className="text-xs font-extrabold text-[#38bdf8] uppercase tracking-wider mt-1 block">
+                                      {m.local?.name}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div className="h-16 w-16 rounded-full border-2 border-dashed border-indigo-950/80 flex items-center justify-center bg-indigo-950/10 mb-3.5 shrink-0">
+                                      <Flag className="h-5 w-5 text-indigo-900" />
+                                    </div>
+                                    <h4 className="font-black text-[11px] text-indigo-400/50 uppercase tracking-widest">Sin Dueño (Libre)</h4>
+                                    <span className="text-xs font-extrabold text-[#38bdf8]/50 uppercase tracking-wider mt-1 block">
+                                      {m.local?.name || "TBD"}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+
+                              {/* Center VS Section */}
+                              <div className="flex flex-col items-center justify-center shrink-0 px-2">
+                                {m.localScore !== null && m.visitanteScore !== null ? (
+                                  <div className="bg-[#030419] border-2 border-indigo-900 rounded-xl px-4 py-2 flex items-center gap-2.5 shadow-inner">
+                                    <span className="text-xl font-black text-white">{m.localScore}</span>
+                                    <span className="text-xs text-indigo-500 font-bold">:</span>
+                                    <span className="text-xl font-black text-white">{m.visitanteScore}</span>
+                                  </div>
+                                ) : (
+                                  <span className="text-sm font-black tracking-widest text-[#020314] bg-amber-400 px-3.5 py-1.5 rounded-full border border-amber-300 shadow-[0_0_15px_rgba(251,191,36,0.3)] animate-pulse">
+                                    VS
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Right Participant (Visitante) */}
+                              <div className="flex flex-col items-center text-center flex-1 min-w-0">
+                                {visitanteDraft ? (
+                                  <>
+                                    <div className="relative mb-3.5">
+                                      <img
+                                        src={visitanteDraft.participant.imageUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=${visitanteDraft.participant.name}`}
+                                        alt={visitanteDraft.participant.name}
+                                        className="h-16 w-16 rounded-full object-cover border-2 border-indigo-500/30 shadow-[0_0_15px_rgba(79,70,229,0.3)] shrink-0 bg-indigo-950"
+                                      />
+                                      <span className={`absolute -bottom-1 -right-1 px-2 py-0.5 rounded text-[8px] font-black border shrink-0 ${
+                                        visitanteDraft.type === "bueno" 
+                                          ? "bg-amber-400 text-slate-950 border-amber-300" 
+                                          : "bg-rose-500 text-white border-rose-400"
+                                      }`}>
+                                        {visitanteDraft.type === "bueno" ? "🌟 BUENO" : "💀 MALO"}
+                                      </span>
+                                    </div>
+                                    <h4 className="font-black text-sm text-slate-100 truncate max-w-[130px] uppercase tracking-tight">{visitanteDraft.participant.name}</h4>
+                                    <span className="text-xs font-extrabold text-[#38bdf8] uppercase tracking-wider mt-1 block">
+                                      {m.visitante?.name}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div className="h-16 w-16 rounded-full border-2 border-dashed border-indigo-950/80 flex items-center justify-center bg-indigo-950/10 mb-3.5 shrink-0">
+                                      <Flag className="h-5 w-5 text-indigo-900" />
+                                    </div>
+                                    <h4 className="font-black text-[11px] text-indigo-400/50 uppercase tracking-widest">Sin Dueño (Libre)</h4>
+                                    <span className="text-xs font-extrabold text-[#38bdf8]/50 uppercase tracking-wider mt-1 block">
+                                      {m.visitante?.name || "TBD"}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
           </div>
         )}
 
